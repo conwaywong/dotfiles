@@ -3,16 +3,6 @@ return {
   dependencies = {
     "j-hui/fidget.nvim",
     "nvim-lua/plenary.nvim",
-    {
-      "nvim-mini/mini.diff",
-      config = function()
-        local diff = require("mini.diff")
-        diff.setup({
-          -- Disabled by default
-          source = diff.gen_source.none(),
-        })
-      end,
-    },
   },
   -- only load plugin if the SAIC API token exists
   enabled = function()
@@ -20,31 +10,33 @@ return {
   end,
   opts = {
     adapters = {
-      opts = {
-        show_defaults = false, -- only display defined adapters
-        show_model_choices = true,
-      },
-      saicgpt = function()
-        return require("codecompanion.adapters").extend("openai_compatible", {
-          name = "saicgpt",
-          formatted_name = "SAICGPT",
-          env = {
-            url = "https://ai-api.sif.saicdevops.com",
-            api_key = "cmd:/usr/bin/cat $HOME/.config/saic/ai_token",
-          },
-          raw = {
-            "--connect-timeout",
-            "20",
-          },
-          schema = {
-            model = {
-              default = "anthropic-claude-v4-1-opus",
+      http = {
+        opts = {
+          show_presets = false, -- only display defined adapters
+          show_model_choices = true,
+        },
+        saicgpt = function()
+          return require("codecompanion.adapters").extend("openai_compatible", {
+            name = "saicgpt",
+            formatted_name = "SAICGPT",
+            env = {
+              url = "https://ai-api.sif.saicdevops.com",
+              api_key = "cmd:/usr/bin/cat $HOME/.config/saic/ai_token",
             },
-          },
-        })
-      end,
+            raw = {
+              "--connect-timeout",
+              "20",
+            },
+            schema = {
+              model = {
+                default = "anthropic-claude-v4-1-opus",
+              },
+            },
+          })
+        end,
+      },
     },
-    strategies = {
+    interactions = {
       chat = {
         adapter = "saicgpt",
         keymaps = {
@@ -65,30 +57,21 @@ return {
           },
         },
       },
+      -- Inline edits are reviewed with the built-in diff: ga/gr accept/reject the
+      -- hunk under the cursor, g2/g3 accept/reject all changes.
       inline = {
         adapter = "saicgpt",
-        keymaps = {
-          accept_change = {
-            modes = { n = "ga" },
-            description = "Accept the suggested change",
-          },
-          reject_change = {
-            modes = { n = "gr" },
-            opts = { nowait = true },
-            description = "Reject the suggested change",
-          },
-        },
       },
       cmd = {
         adapter = "saicgpt",
       },
     },
     opts = {
-      require("which-key").add({ "<leader>a", group = "ai" }), --only add which-key group if this plugin is loaded
       log_level = "DEBUG",
     },
   },
   keys = {
+    { "<leader>a", "", desc = "+ai", mode = { "n", "v" } },
     { "<leader>aa", "<cmd>CodeCompanionChat Toggle<cr>", desc = "Toggle (AI Chat)", mode = { "n", "v" } },
     { "<leader>ao", "<cmd>CodeCompanionActions<cr>", desc = "Actions (AI Chat)", mode = { "n", "v" } },
     { "<leader>av", "<cmd>CodeCompanionChat Add<cr>", desc = "Add (AI Chat)", mode = { "v" } },

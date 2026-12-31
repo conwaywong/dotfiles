@@ -10,17 +10,17 @@ set -eo pipefail # Exit on error and pipe failures
 # Configuration Variables
 # =============================================================================
 
-readonly NVIDIA_TOOLKIT_VERSION="1.20.0-1"
+readonly NVIDIA_TOOLKIT_VERSION="1.20.3-1"
 readonly CUDA_TOOLKIT_VERSION="13"
-readonly NEOVIM_VERSION="v0.12.5"
-readonly FZF_VERSION="v0.74.3"
+readonly NEOVIM_VERSION="v0.13.0"
+readonly FZF_VERSION="v0.77.0"
 readonly NERD_FONTS_VERSION="v3.5.1"
-readonly LAZYGIT_VERSION="v0.64.1"
-readonly ZOXIDE_VERSION="v0.10.0"
-readonly UV_VERSION="0.12.8"
-readonly MINICONDA_VERSION="py313_26.7.1-1"
-readonly PREZTO_COMMIT="cff2d01871425b1b80710f8ec6a475c5a53145b4"
-readonly CONDA_ZSH_COMPLETION_COMMIT="632655aab6e147b90f75cf3d195ae2b48e7beec9"
+readonly LAZYGIT_VERSION="v0.69.0"
+readonly ZOXIDE_VERSION="v0.11.0"
+readonly UV_VERSION="0.14.0"
+readonly MINICONDA_VERSION="py314_26.10.0-0"
+readonly PREZTO_COMMIT="a7c61670c3492358bfe1dd793cb891987bbb4f49"
+readonly CONDA_ZSH_COMPLETION_COMMIT="298d793bd8965160036200be4ef53fe179ebf2d6"
 readonly TPM_COMMIT="e261deb1b47614eed3400089ce7197dc68acc4eb"
 
 DRY_RUN=false
@@ -78,20 +78,20 @@ configure_architecture() {
 sha_for() {
   local application="$1"
   case "${application}:${ARCH}" in
-  neovim:x86_64) echo "bce0f56eda1f1b1db6eee8f4133d7a38813ea07933837dd1777411ca384c6875" ;;
-  neovim:arm64) echo "1aa5ca085249580ae0f91eb14f27ec0919773ff2d99a163d03f3d6c21ac29725" ;;
-  fzf:x86_64) echo "3501a595e4b5c40a6b047340a0e8f805c46fd4e61ef95ef8a136ba8c61cf6f22" ;;
-  fzf:arm64) echo "4a17a17b46bd0c4873e995533de508995c11572c0be0664a5dbcf13f60463046" ;;
-  lazygit:x86_64) echo "f8ea237c41f194cd799b48505518bfdaae4edf5a2ad6bd3d898e939785ee4532" ;;
-  lazygit:arm64) echo "8b7ca3b344e60340ad1f89f29b9868ee39bcaba5bb92ee818bbe65476bb8b6e7" ;;
-  zoxide:x86_64) echo "2d93385b99f3e82cf2701609a1bffcad863fbeb75aa3fe7eb6be4d29be68b1ae" ;;
-  zoxide:arm64) echo "f1f16c5d6298d63dee467eedea1cdcd8490e43e493bea43acd416dc9033ef641" ;;
-  uv:x86_64) echo "2e2b37e9811e17675a9e70bed5e1a58fc8c0388be63d751d72cc735188c149ff" ;;
-  uv:arm64) echo "ba8661f4fd207c8e94814191598e619b355ac10d5014e851e21eb800f9ef2b00" ;;
+  neovim:x86_64) echo "c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0" ;;
+  neovim:arm64) echo "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8" ;;
+  fzf:x86_64) echo "20d43040c0e5f188a0c7b24590dd77b7a8ad511dadd37407312ecbdeb7a28831" ;;
+  fzf:arm64) echo "9411e9793b2f01e355b01ff20e9ebf31eed485b8ff85c9fd9ce0e8ef22f52c3e" ;;
+  lazygit:x86_64) echo "d4455e225c3bf0647175fec5469ba0bd0e356f165d6606c0ea7691d7d1f08108" ;;
+  lazygit:arm64) echo "ab0770a6fc15f30642f0840b7fa36c50f718b153c4c1d5f81516249b8b3f6f93" ;;
+  zoxide:x86_64) echo "566b8401ac2bf1bb8e3c7f823fc7061624b86ad330862ba99bcebd478dce19b0" ;;
+  zoxide:arm64) echo "e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5" ;;
+  uv:x86_64) echo "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9" ;;
+  uv:arm64) echo "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef" ;;
   nerd-fonts:*) echo "fdca3682534f6f65e1ccb2345b0362ccf67d9b8eca7c8025330946e93e2473bc" ;;
   nerd-fonts-config:*) echo "883f3ea0ca0874c567d9414be319de7a54d64f4a30aaa87f2ad4066da1687c07" ;;
-  miniconda:x86_64) echo "c26cbbd996d5ada0bec054b49a37fab690e2f91125701e458df6cca73da9482b" ;;
-  miniconda:arm64) echo "669e8f11248e97473ff058d97eb02b6c8e67f6c853e230f7a88cce95303c9fce" ;;
+  miniconda:x86_64) echo "50bc62219212e1bc438481572c16323340077cefbaa56956308473f89821ecfc" ;;
+  miniconda:arm64) echo "aa39026d45e5917b13546c52797d8bfc666e64bb2640e4459a75debed2cb6a97" ;;
   *) error "No checksum configured for ${application} on ${ARCH}" ;;
   esac
 }
@@ -334,7 +334,7 @@ install_fedora_packages() {
   # Install essential development packages
   sudo dnf install -y \
     bat btop ctags @development-tools e2fsprogs fd-find ffmpeg gperftools hostname \
-    jq meld npm perl python3-virtualenv ripgrep \
+    jq meld npm perl procps-ng python3-virtualenv ripgrep \
     the_silver_searcher stow tidy tldr tmux tree-sitter-cli unzip \
     wget wl-clipboard zip zsh
 
@@ -451,7 +451,7 @@ install_opensuse_packages() {
   sudo zypper install -y \
     bat btop gcc gcc-c++ make ctags fd ffmpeg gperftools \
     jq meld npm perl python3 python3-virtualenv ripgrep \
-    the_silver_searcher stow tidy tldr tmux unzip \
+    stow tealdeer tidy tmux unzip \
     wget wl-clipboard zip zsh
 
   if [ "$INSTALL_DOCKER" = true ]; then install_docker_opensuse; fi

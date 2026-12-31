@@ -55,10 +55,10 @@ Core utilities installed across all distros:
 | jq | JSON processor |
 | meld | Visual diff and merge tool |
 | ripgrep | Fast `grep` alternative |
-| silversearcher-ag | `ag` code search tool |
+| silversearcher-ag | `ag` code search tool (not packaged for openSUSE Tumbleweed) |
 | stow | Symlink farm manager (used to deploy dotfiles) |
 | tidy | HTML/XML formatter |
-| tldr | Simplified man pages |
+| tldr | Simplified man pages (`tealdeer` on openSUSE) |
 | tmux | Terminal multiplexer |
 | zoxide | Smart `cd` replacement |
 | zsh | Z shell |
@@ -69,12 +69,29 @@ Downloaded and installed from upstream releases:
 
 | Application | Version | Notes |
 |---|---|---|
-| Neovim | v0.12.5 | Installed to `/opt/nvim/` |
-| Miniconda | py313_26.7.1-1 | Installed to `~/.miniconda/` |
-| uv | 0.12.8 | Python package manager |
-| fzf | v0.74.3 | Installed to `~/.local/bin/` |
-| Lazygit | v0.64.1 | Installed to `~/.local/bin/` |
+| Neovim | v0.13.0 | Installed to `/opt/nvim/` |
+| Miniconda | py314_26.10.0-0 (Python 3.14) | Installed to `~/.miniconda/` |
+| uv | 0.14.0 | Python package manager, installed to `~/.local/bin/` |
+| fzf | v0.77.0 | Installed to `~/.local/bin/` |
+| Lazygit | v0.69.0 | Installed to `~/.local/bin/` |
+| Zoxide | v0.11.0 | Installed to `~/.local/bin/` |
+| Nerd Fonts (Symbols Only) | v3.5.1 | Installed to `/usr/share/fonts/nerdfonts/` |
 | Google Chrome | stable | Skipped on Arch (install via AUR: `yay -S google-chrome`) |
+
+Shell and tmux plugins are cloned at pinned commits:
+[Prezto](https://github.com/sorin-ionescu/prezto) (bundles Powerlevel10k
+v1.21.0), [conda-zsh-completion](https://github.com/conda-incubator/conda-zsh-completion)
+v0.13, and [TPM](https://github.com/tmux-plugins/tpm).
+
+#### Upgrade notes
+
+- **Zoxide 0.11** stores its database as plain text (`db.txt`). An existing
+  `db.zo` is migrated automatically on first use.
+- **Miniconda** now ships Python 3.14 as the `base` interpreter. Existing
+  `~/.miniconda` installs are not touched by `setup.sh`; reinstall or run
+  `conda update conda` to upgrade.
+- **Neovim 0.13** moves `stdpath("log")` to `stdpath("state")/logs`, and `Q`
+  now adds a multicursor instead of replaying the last macro (use `@@`).
 
 ### Docker
 
@@ -88,7 +105,7 @@ Detected automatically by the presence of
 
 - `cuda-toolkit-13` (latest CUDA 13.x available for the distribution)
 - `nvtop`
-- NVIDIA Container Toolkit (configured for Docker)
+- NVIDIA Container Toolkit 1.20.3 (configured for Docker)
 
 Use `--no-nvidia` (or `NVIDIA_SKIP=true`) to skip.
 
@@ -133,12 +150,27 @@ Use `--no-nvidia` (or `NVIDIA_SKIP=true`) to skip.
 ## Tmux Configuration
 
 - **Prefix:** `Ctrl+S`
-- **Theme:** [Catppuccin](https://github.com/catppuccin/tmux) v2.3.0
+- **Theme:** [Catppuccin](https://github.com/catppuccin/tmux) v2.3.2
 - **Plugins:** `vim-tmux-navigator`, `tpm`
 - **Status bar:** top-positioned, shows current application name
 - **Mouse:** enabled
 - **Windows:** numbered from 1, auto-renumbered on close
 - **Reload config:** `prefix + r`
+
+## Neovim Configuration
+
+Based on [LazyVim](https://www.lazyvim.org/) (requires Neovim >= 0.11.2).
+Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
+`:Lazy restore` to match the lock file or `:Lazy update` to refresh it.
+
+- **Extras:** see `nvim/.config/nvim/lazyvim.json`
+- **Colorscheme:** tokyonight-night
+- **File explorer:** mini.files (`<leader>e`, `<leader>E`, `<leader>fm`)
+- **AI:** [CodeCompanion](https://codecompanion.olimorris.dev/) is enabled only
+  when `~/.config/saic/ai_token` exists. It uses an OpenAI-compatible
+  `saicgpt` adapter for chat, inline, and cmd interactions. Inline edits are
+  reviewed with CodeCompanion's built-in diff: `ga`/`gr` accept/reject the
+  hunk under the cursor, `g2`/`g3` accept/reject all changes.
 
 ## Git Configuration
 
@@ -212,7 +244,9 @@ dotfiles/
 ## Development and Validation
 
 GitHub Actions runs Bash, Zsh, tmux, ShellCheck, dry-run, and pinned-release
-validation. Run the portable checks locally with:
+validation. `scripts/check-releases.py` verifies the GitHub release assets and
+the Miniconda installers against the SHA-256 values in `setup.sh`. Run the
+portable checks locally with:
 
 ```bash
 bash -n setup.sh
@@ -221,5 +255,11 @@ git diff --check
 python3 scripts/check-releases.py
 ```
 
+Behind a TLS-inspecting proxy, point Python at the system CA bundle:
+`SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt python3 scripts/check-releases.py`.
+
 Downloaded release archives are pinned and SHA-256 verified. Renovate monitors
-pinned GitHub releases; Dependabot monitors GitHub Actions.
+pinned GitHub releases (including the lazy.nvim bootstrap version and the
+catppuccin/tmux tag); Dependabot monitors GitHub Actions. Renovate does not
+update checksums, Miniconda, git commit pins, or the NVIDIA toolkit version.
+Update those by hand and re-run `scripts/check-releases.py`.

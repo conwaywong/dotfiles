@@ -45,6 +45,20 @@
       "matchStrings": ["readonly UV_VERSION=\\\"(?<currentValue>[^\\\"]+)\\\""],
       "datasourceTemplate": "github-releases",
       "depNameTemplate": "astral-sh/uv"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^nvim/\\.config/nvim/lua/config/lazy\\.lua$/"],
+      "matchStrings": ["local lazyversion = \\\"(?<currentValue>[^\\\"]+)\\\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "folke/lazy.nvim"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^tmux/\\.tmux\\.conf$/"],
+      "matchStrings": ["@plugin 'catppuccin/tmux#(?<currentValue>[^']+)'"],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "catppuccin/tmux"
     }
   ]
 }

@@ -59,6 +59,25 @@ def verify(repo: str, tag: str, app: str, assets: dict[str, str]) -> None:
         print(f"OK {repo} {tag} {name}")
 
 
+def verify_miniconda(version: str) -> None:
+    request = urllib.request.Request(
+        "https://repo.anaconda.com/miniconda/", headers={"User-Agent": "dotfiles-ci"}
+    )
+    with urllib.request.urlopen(request, timeout=60) as response:
+        listing = response.read().decode()
+    for arch, conda_arch in (("x86_64", "x86_64"), ("arm64", "aarch64")):
+        name = f"Miniconda3-{version}-Linux-{conda_arch}.sh"
+        match = re.search(
+            rf'href="{re.escape(name)}".*?<td>([0-9a-f]{{64}})</td>', listing, re.DOTALL
+        )
+        if not match:
+            raise RuntimeError(f"Miniconda: missing {name}")
+        wanted = expected("miniconda", arch)
+        if match.group(1) != wanted:
+            raise RuntimeError(f"{name}: expected {wanted}, upstream reports {match.group(1)}")
+        print(f"OK repo.anaconda.com {name}")
+
+
 neovim = variable("NEOVIM_VERSION")
 fzf = variable("FZF_VERSION")
 fonts = variable("NERD_FONTS_VERSION")
@@ -88,3 +107,4 @@ verify("astral-sh/uv", uv, "uv", {
 verify("ryanoasis/nerd-fonts", fonts, "nerd-fonts", {
     "*": "NerdFontsSymbolsOnly.zip"
 })
+verify_miniconda(variable("MINICONDA_VERSION"))
