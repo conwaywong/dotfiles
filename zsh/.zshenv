@@ -12,15 +12,21 @@ if (( ${#wsl_interop} )); then
 fi
 unset wsl_interop
 
-# Load secrets from the encrypted files-sync checkout. Skip git-crypt-locked
-# files instead of exporting ciphertext; git-crypt files start with "GITCRYPT".
-_files_sync_env=$HOME/.local/share/files-sync/repo/secrets/env/zsh.env
-if [[ -r $_files_sync_env ]] && ! head -c 9 "$_files_sync_env" 2>/dev/null | grep -aq GITCRYPT; then
+# Load secrets from the encrypted files-sync checkout. Source every .env
+# file in sorted order; skip git-crypt-locked files instead of exporting
+# ciphertext, which starts with "GITCRYPT".
+_files_sync_secrets=$HOME/.local/share/files-sync/repo/secrets
+if [[ -d $_files_sync_secrets ]]; then
   set -a
-  source "$_files_sync_env"
+  for _files_sync_env in "$_files_sync_secrets"/**/*.env(N-.); do
+    if ! head -c 9 "$_files_sync_env" 2>/dev/null | grep -aq GITCRYPT; then
+      source "$_files_sync_env"
+    fi
+  done
   set +a
+  unset _files_sync_env
 fi
-unset _files_sync_env
+unset _files_sync_secrets
 
 # Add additional environment vars
 if [ -f $HOME/.zshenv_ext ]; then
