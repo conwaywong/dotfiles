@@ -84,6 +84,7 @@ fonts = variable("NERD_FONTS_VERSION")
 lazygit = variable("LAZYGIT_VERSION")
 zoxide = variable("ZOXIDE_VERSION")
 uv = variable("UV_VERSION")
+tree_sitter = variable("TREE_SITTER_VERSION")
 
 verify("neovim/neovim", neovim, "neovim", {
     "x86_64": "nvim-linux-x86_64.tar.gz", "arm64": "nvim-linux-arm64.tar.gz"
@@ -103,6 +104,9 @@ verify("ajeetdsouza/zoxide", zoxide, "zoxide", {
 verify("astral-sh/uv", uv, "uv", {
     "x86_64": f"uv-x86_64-unknown-linux-gnu.tar.gz",
     "arm64": f"uv-aarch64-unknown-linux-gnu.tar.gz",
+})
+verify("tree-sitter/tree-sitter", tree_sitter, "tree-sitter", {
+    "x86_64": "tree-sitter-linux-x64.gz", "arm64": "tree-sitter-linux-arm64.gz"
 })
 verify("ryanoasis/nerd-fonts", fonts, "nerd-fonts", {
     "*": "NerdFontsSymbolsOnly.zip"

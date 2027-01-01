@@ -20,6 +20,7 @@ readonly NERD_FONTS_VERSION="v3.5.1"
 readonly LAZYGIT_VERSION="v0.69.0"
 readonly ZOXIDE_VERSION="v0.11.0"
 readonly UV_VERSION="0.14.0"
+readonly TREE_SITTER_VERSION="v0.27.3"
 readonly MINICONDA_VERSION="py314_26.10.0-0"
 readonly PREZTO_COMMIT="a7c61670c3492358bfe1dd793cb891987bbb4f49"
 readonly CONDA_ZSH_COMPLETION_COMMIT="298d793bd8965160036200be4ef53fe179ebf2d6"
@@ -35,6 +36,7 @@ RUN_SYSTEM_UPGRADE=true
 REMOVE_UNWANTED=false
 CONFIGURE_WSL_DNS=false
 HEADLESS=auto
+INSTALL_TREE_SITTER_RELEASE=false
 
 usage() {
   cat <<'EOF'
@@ -100,6 +102,8 @@ sha_for() {
   zoxide:arm64) echo "e45793bd38b9ef8aedfda080180a8e34a34ff09a66b0c01f4c610d7ef0ee1bf5" ;;
   uv:x86_64) echo "5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9" ;;
   uv:arm64) echo "8c02faed8eca1fba99194a9ee56c4795ff78d894bb28559cc2898257d7a88fef" ;;
+  tree-sitter:x86_64) echo "7e2749220beb2aa6cfdde777b71539bd6dfbbcaf6ad5ecf5c2fe19eeeabb2c6e" ;;
+  tree-sitter:arm64) echo "e6f441fac912f570d5acb20102207d72ed7dd45ce4f14db6396e1a72efbbb1e5" ;;
   nerd-fonts:*) echo "fdca3682534f6f65e1ccb2345b0362ccf67d9b8eca7c8025330946e93e2473bc" ;;
   nerd-fonts-config:*) echo "883f3ea0ca0874c567d9414be319de7a54d64f4a30aaa87f2ad4066da1687c07" ;;
   miniconda:x86_64) echo "50bc62219212e1bc438481572c16323340077cefbaa56956308473f89821ecfc" ;;
@@ -209,6 +213,24 @@ cuda_repo_debian() {
 has_version() {
   local binary="$1" version="$2"
   [ -x "$binary" ] && grep -qwF -- "$version" <<<"$("$binary" --version 2>/dev/null)"
+}
+
+# Succeeds when apt has an installable candidate for the package.
+apt_has_package() {
+  local candidate
+  candidate="$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ {print $2}')"
+  [ -n "$candidate" ] && [ "$candidate" != "(none)" ]
+}
+
+# Installs tree-sitter-cli from apt, or marks it for installation from the
+# upstream release on releases that do not package it (e.g. Debian 12).
+install_tree_sitter_cli_apt() {
+  if apt_has_package tree-sitter-cli; then
+    sudo apt-get install -y tree-sitter-cli
+  else
+    log "tree-sitter-cli is not packaged for ${PRETTY_NAME:-$ID}; installing the upstream release instead"
+    INSTALL_TREE_SITTER_RELEASE=true
+  fi
 }
 
 # Prints the desktop-only packages to install, if any.
@@ -338,8 +360,9 @@ install_ubuntu_packages() {
   sudo apt-get install -y \
     bat btop build-essential fd-find ffmpeg \
     jid jq libgoogle-perftools-dev npm pciutils perl python3-venv ripgrep \
-    silversearcher-ag stow tidy tldr-py tmux tree-sitter-cli universal-ctags unzip \
+    silversearcher-ag stow tidy tldr-py tmux universal-ctags unzip \
     wget zip zsh $(gui_packages)
+  install_tree_sitter_cli_apt
 
   # Remove unwanted packages
   if [ "$REMOVE_UNWANTED" = true ]; then
@@ -367,8 +390,9 @@ install_debian_packages() {
   sudo apt-get install -y \
     bat btop build-essential fd-find ffmpeg \
     google-perftools gpg jid jq npm pciutils perl pkexec polkitd python3-venv ripgrep \
-    silversearcher-ag stow tidy tldr-py tmux tree-sitter-cli universal-ctags unzip \
+    silversearcher-ag stow tidy tldr-py tmux universal-ctags unzip \
     wget zip zsh $(gui_packages)
+  install_tree_sitter_cli_apt
 
   if [ "$INSTALL_DOCKER" = true ]; then install_docker_debian; fi
 
@@ -628,6 +652,24 @@ install_uv() {
   tar -xzf "$archive"
   install "uv-${target}/uv" "uv-${target}/uvx" -D -t "$HOME/.local/bin"
   rm -rf "$archive" "uv-${target}"
+}
+
+install_tree_sitter() {
+  local version="${TREE_SITTER_VERSION#v}"
+  if has_version "$HOME/.local/bin/tree-sitter" "$version"; then
+    log "tree-sitter ${TREE_SITTER_VERSION} is already installed"
+    return
+  fi
+  log "Installing tree-sitter ${TREE_SITTER_VERSION}..."
+  local ts_arch=x64
+  [ "$ARCH" = arm64 ] && ts_arch=arm64
+  local archive="tree-sitter-linux-${ts_arch}.gz"
+  download_and_verify \
+    "https://github.com/tree-sitter/tree-sitter/releases/download/${TREE_SITTER_VERSION}/${archive}" \
+    "$archive" "$(sha_for tree-sitter)"
+  gunzip -c "$archive" >tree-sitter
+  install tree-sitter -D -t "$HOME/.local/bin"
+  rm -f tree-sitter "$archive"
 }
 
 install_chrome() {
@@ -978,6 +1020,7 @@ main() {
   install_fzf
   install_lazygit
   install_zoxide
+  if [ "$INSTALL_TREE_SITTER_RELEASE" = true ]; then install_tree_sitter; fi
 
   # Return to original directory
   popd || true

@@ -48,6 +48,13 @@
     },
     {
       "customType": "regex",
+      "managerFilePatterns": ["/^setup\\.sh$/"],
+      "matchStrings": ["readonly TREE_SITTER_VERSION=\\\"(?<currentValue>[^\\\"]+)\\\""],
+      "datasourceTemplate": "github-releases",
+      "depNameTemplate": "tree-sitter/tree-sitter"
+    },
+    {
+      "customType": "regex",
       "managerFilePatterns": ["/^nvim/\\.config/nvim/lua/config/lazy\\.lua$/"],
       "matchStrings": ["local lazyversion = \\\"(?<currentValue>[^\\\"]+)\\\""],
       "datasourceTemplate": "github-releases",
