@@ -19,9 +19,16 @@
 # export GITHUB_TOKEN=ghp_...
 # export ANTHROPIC_API_KEY=sk-ant-...
 
-# Example: TFD endpoint and key used by ~/.config/opencode/opencode.json
+# Example: TFD endpoint and key used by ~/.config/opencode/opencode.jsonc
 # export SAIC_AI_API_BASE_URL=https://...
 # export SAIC_AI_API_KEY=...
+
+# Example: per-user OpenCode config directory. Link the base config into it
+# as opencode.json, then put personal settings (including MCP servers) in
+# opencode.jsonc, which overrides the base config. cli.json is also read from
+# this directory, so copy ~/.config/opencode/cli.json there to keep TUI
+# preferences.
+# export OPENCODE_CONFIG_DIR="$HOME/.config/opencode-custom"
 
 # Example: internal proxy
 # export http_proxy=http://proxy.corp.example.com:8080

@@ -372,19 +372,5 @@
   },
 
   // Accepted by V2 for compatibility, but V2 does not currently run language servers.
-  "lsp": true,
-
-  "mcp": {
-    "servers": {
-      // Drives the user's real browser. Pooled so one connection is shared
-      // across project directories.
-      "browse": {
-        "type": "local",
-        "command": ["/home/vncuser/.local/bin/browse", "mcp"],
-        "cwd": "/home/vncuser",
-        "pool": true,
-        "environment": { "OPENCODE_BROWSER_RUNTIME": "auto-update" }
-      }
-    }
-  }
+  "lsp": true
 }

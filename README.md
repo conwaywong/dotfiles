@@ -217,11 +217,93 @@ Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
 
 ## OpenCode Configuration
 
-`~/.config/opencode/opencode.json` defines the TFD providers and default
-models. It reads the following environment variables:
+`~/.config/opencode/opencode.jsonc` (stowed from `opencode/.config/opencode/`)
+is the shared base configuration: TFD providers, default models, and provider
+policies. It reads the following environment variables:
 
 - `SAIC_AI_API_BASE_URL`: TFD API endpoint
 - `SAIC_AI_API_KEY`: TFD API key
+
+The base config intentionally defines **no MCP servers**. MCP servers and other
+personal customizations belong in a per-user directory selected with
+`OPENCODE_CONFIG_DIR`.
+
+### Personal config directory
+
+`OPENCODE_CONFIG_DIR` makes OpenCode load configuration from the directory you
+choose **instead of** the default `~/.config/opencode` global directory. To
+keep the shared base config and layer personal settings on top, link it into
+that directory as `opencode.json`, then create your own `opencode.jsonc`:
+
+```bash
+mkdir -p "$HOME/.config/opencode-custom"
+ln -s "$HOME/.config/opencode/opencode.jsonc" \
+  "$HOME/.config/opencode-custom/opencode.json"
+```
+
+The OpenCode CLI reads its terminal preferences from `cli.json` in that same
+directory, so copy it too if you have one:
+
+```bash
+cp "$HOME/.config/opencode/cli.json" \
+  "$HOME/.config/opencode-custom/cli.json"
+```
+
+Set the environment variable in `~/.zshenv_ext` so every shell picks it up:
+
+```bash
+export OPENCODE_CONFIG_DIR="$HOME/.config/opencode-custom"
+```
+
+OpenCode loads both files from that directory, with `opencode.jsonc` overriding
+`opencode.json` on conflicts; non-conflicting base settings (providers, models)
+are preserved. Project `opencode.json(c)` files still override both.
+
+#### Why the symlink?
+
+The symlink is a workaround for OpenCode V2 behavior (verified on v2.7.0):
+`OPENCODE_CONFIG_DIR` **replaces** the default `~/.config/opencode` global
+directory rather than layering on top of it. Pointing it at an empty directory
+hides the base config entirely, including its providers, commands, agents,
+MCP servers, and `cli.json`. V1 treated the custom directory as additive; V2
+dropped `OPENCODE_CONFIG_DIR` from the docs, and upstream
+[opencode#32825](https://github.com/anomalyco/opencode/issues/32825) tracks the
+behavior change.
+
+Linking the base config into the personal directory as `opencode.json` keeps
+both layers: OpenCode still loads `opencode.json` followed by `opencode.jsonc`
+from inside `OPENCODE_CONFIG_DIR`, and the latter wins on conflicts. If V2 gains
+additive config-directory support, the symlink can be dropped.
+
+Put personal MCP servers and any other custom settings in
+`~/.config/opencode-custom/opencode.jsonc`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      },
+      "browse": {
+        "type": "local",
+        "command": ["/home/you/.local/bin/browse", "mcp"],
+        "cwd": "/home/you",
+        "pool": true,
+        "environment": { "OPENCODE_BROWSER_RUNTIME": "auto-update" }
+      }
+    }
+  }
+}
+```
+
+Do not use `opencode mcp add --global` in this setup: it writes to
+`$OPENCODE_CONFIG_DIR/opencode.json`, which is the symlink back to the base
+config. Edit `opencode.jsonc` by hand (or run `opencode mcp add` without
+`--global` for a project-local server) so personal MCP servers stay out of this
+repository.
 
 ## Git Configuration
 
@@ -280,7 +362,7 @@ dotfiles/
 ├── fonts/       Nerd Font symbols config (deployed via stow)
 ├── git/         Git configuration (.gitconfig)
 ├── nvim/        Neovim configuration (LazyVim-based, Lua)
-├── opencode/    OpenCode configuration (opencode.json)
+├── opencode/    OpenCode base configuration (opencode.jsonc)
 ├── podman/      Podman container configuration
 ├── prettier/    Prettier code formatter config
 ├── screen/      GNU Screen configuration
