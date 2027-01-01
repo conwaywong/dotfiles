@@ -28,6 +28,12 @@
 # opencode.jsonc, which overrides the base config. cli.json is also read from
 # this directory, so copy ~/.config/opencode/cli.json there to keep TUI
 # preferences.
+#
+# The background service captures its environment at startup, so also persist
+# the variable and restart it (a plain `opencode service restart` from a shell
+# does not propagate it):
+#   opencode service set env OPENCODE_CONFIG_DIR "$HOME/.config/opencode-custom"
+#   opencode service restart
 # export OPENCODE_CONFIG_DIR="$HOME/.config/opencode-custom"
 
 # Example: internal proxy

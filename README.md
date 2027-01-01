@@ -255,6 +255,20 @@ Set the environment variable in `~/.zshenv_ext` so every shell picks it up:
 export OPENCODE_CONFIG_DIR="$HOME/.config/opencode-custom"
 ```
 
+OpenCode runs a shared background service that captures its environment when
+it starts, so exporting the variable in a shell is not enough — a running
+service keeps the environment it was launched with. Persist the variable in the
+service config once (and again if you ever change the directory):
+
+```bash
+opencode service set env OPENCODE_CONFIG_DIR "$HOME/.config/opencode-custom"
+opencode service restart
+```
+
+The service stores the variable in `service.json` inside the config directory
+(`$OPENCODE_CONFIG_DIR/service.json`, which also honors `OPENCODE_CONFIG_DIR`)
+and applies it on every start.
+
 OpenCode loads both files from that directory, with `opencode.jsonc` overriding
 `opencode.json` on conflicts; non-conflicting base settings (providers, models)
 are preserved. Project `opencode.json(c)` files still override both.
