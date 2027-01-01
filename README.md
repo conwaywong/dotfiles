@@ -174,18 +174,20 @@ Use `--no-nvidia` (or `NVIDIA_SKIP=true`) to skip.
 - **Docker** — tab completion via `~/.docker/completions/`
 - **Tmux** — auto-starts a session on terminal launch
 
-**Useful aliases (`.zsh_aliases`):**
+**Useful aliases (`.bash_aliases` and `.zsh_aliases`):**
 
 | Alias | Command |
 |---|---|
 | `update` | Distro-appropriate full system upgrade |
-| `cat` | `batcat` (if installed) |
+| `cat` | `bat` or `batcat` (if installed) |
 | `top` | `btop` (if installed) |
-| `fd` | `fdfind` (if installed) |
-| `cd` | `z` (zoxide, if installed) |
-| `lg` | `lazygit` (if installed) |
-| `vi` / `vim` | `nvim` (if installed) |
+| `fd` | `fdfind` (if `fd` is not installed) |
+| `cd` | `z` (zoxide, zsh only) |
+| `lg` | `lazygit` (zsh only) |
+| `vi` / `vim` | `nvim` (zsh only) |
 | `ll` | `ls -alh` |
+
+Optional aliases are defined only when their underlying commands are available.
 
 ### PATH
 

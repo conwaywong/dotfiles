@@ -858,7 +858,7 @@ resolve_stow_conflicts() {
 
 setup_dotfiles() {
   log "Setting up dotfiles..."
-  local packages=(conda git nvim opencode podman prettier tmux zsh)
+  local packages=(bash conda git nvim opencode podman prettier tmux zsh)
   if [ "$HEADLESS" = false ]; then packages+=(fonts); fi
   resolve_stow_conflicts "${packages[@]}"
   # --restow also prunes links to files that were removed from this repository
