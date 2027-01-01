@@ -216,13 +216,10 @@ Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
 ## OpenCode Configuration
 
 `~/.config/opencode/opencode.json` defines the TFD providers and default
-models. It reads the endpoint and key from the environment, so set them in
-`~/.zshenv_ext`:
+models. It reads the following environment variables:
 
-```bash
-export SAIC_AI_API_BASE_URL=...
-export SAIC_AI_API_KEY=...
-```
+- `SAIC_AI_API_BASE_URL`: TFD API endpoint
+- `SAIC_AI_API_KEY`: TFD API key
 
 ## Git Configuration
 
