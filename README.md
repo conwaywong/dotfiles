@@ -63,7 +63,12 @@ Re-run `./setup.sh` (after `git pull`) to update an existing environment:
   release. Newer installs are left alone.
 - Prezto, conda-zsh-completion, and TPM are moved to their pinned commits.
 - Dotfiles are re-stowed, which also removes links to files deleted from this
-  repository.
+  repository. Anything that would block stow (regular files, directories,
+  foreign or broken symlinks) is removed if identical to the repository copy,
+  otherwise backed up as `<file>.bak.<timestamp>`. Directory links into this
+  repository from an earlier stow run are replaced with real directories.
+  Setup stops with an error if a stowed directory such as `~/.config` is a
+  symlink to somewhere else, because stow cannot link into it.
 - Google Chrome is skipped if already installed; it updates through its own
   package repository.
 
@@ -210,6 +215,17 @@ Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
   reviewed with CodeCompanion's built-in diff: `ga`/`gr` accept/reject the
   hunk under the cursor, `g2`/`g3` accept/reject all changes.
 
+## OpenCode Configuration
+
+`~/.config/opencode/opencode.json` defines the TFD providers and default
+models. It reads the endpoint and key from the environment, so set them in
+`~/.zshenv_ext`:
+
+```bash
+export SAIC_AI_API_BASE_URL=...
+export SAIC_AI_API_KEY=...
+```
+
 ## Git Configuration
 
 - **Diff/merge tool:** Meld (3-way merge)
@@ -268,6 +284,7 @@ dotfiles/
 ├── fonts/       Nerd Font symbols config (deployed via stow)
 ├── git/         Git configuration (.gitconfig)
 ├── nvim/        Neovim configuration (LazyVim-based, Lua)
+├── opencode/    OpenCode configuration (opencode.json)
 ├── podman/      Podman container configuration
 ├── prettier/    Prettier code formatter config
 ├── screen/      GNU Screen configuration

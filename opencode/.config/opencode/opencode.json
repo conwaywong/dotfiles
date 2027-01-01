@@ -1,0 +1,693 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "disabled_providers": ["opencode"],
+  "warming": true,
+  "model": "tennex-amazon/bedrock-ergo-1-0",
+  "small_model": "tennex-claude/bedrock-claude-haiku-5-5",
+  "share": "disabled",
+  "provider": {
+    "tennex-claude": {
+      "npm": "@ai-sdk/anthropic",
+      "name": "TFD (Anthropic)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "ttl": "5m"
+        }
+      },
+      "models": {
+        "bedrock-claude-opus-5-5": {
+          "name": "tfd-bedrock-claude-opus-5-5",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 4.4,
+            "output": 22.0,
+            "cache_read": 0.22,
+            "cache_write": 5.5
+          }
+        },
+        "bedrock-claude-sonnet-5-5": {
+          "name": "tfd-bedrock-claude-sonnet-5-5",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 2.2,
+            "output": 11.0,
+            "cache_read": 0.11,
+            "cache_write": 2.75
+          }
+        },
+        "bedrock-claude-haiku-5-5": {
+          "name": "tfd-bedrock-claude-haiku-5-5",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 0.11,
+            "output": 0.55,
+            "cache_read": 0.011,
+            "cache_write": 0.1375
+          }
+        },
+        "bedrock-claude-fable-5-1": {
+          "name": "tfd-bedrock-claude-fable-5-1",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 11.0,
+            "output": 55.0,
+            "cache_read": 0.275,
+            "cache_write": 13.75
+          }
+        },
+        "bedrock-claude-fable-5-2": {
+          "name": "tfd-bedrock-claude-fable-5-2",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 8.8,
+            "output": 44.0,
+            "cache_read": 0.22,
+            "cache_write": 11.0
+          }
+        },
+        "bedrock-claude-opus-5": {
+          "name": "tfd-bedrock-claude-opus-5",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 5.5,
+            "output": 27.5,
+            "cache_read": 0.55,
+            "cache_write": 6.875
+          }
+        },
+        "bedrock-claude-sonnet-5": {
+          "name": "tfd-bedrock-claude-sonnet-5",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 1000000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 2.2,
+            "output": 11.0,
+            "cache_read": 0.22,
+            "cache_write": 2.75
+          }
+        }
+      }
+    },
+    "tennex-gpt": {
+      "npm": "@ai-sdk/openai",
+      "name": "TFD (OpenAI)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "ttl": "30m"
+        }
+      },
+      "models": {
+        "bedrock-gpt-6.2-sol": {
+          "name": "tfd-gpt-6.2-sol",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 922000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 2.2,
+            "output": 11.0,
+            "cache_read": 0.11,
+            "cache_write": 2.75
+          }
+        },
+        "bedrock-gpt-6.1-terra": {
+          "name": "tfd-gpt-6.1-terra",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 922000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 1.1,
+            "output": 5.5,
+            "cache_read": 0.055,
+            "cache_write": 1.375
+          }
+        },
+        "bedrock-gpt-6-luna": {
+          "name": "tfd-gpt-6-luna",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 1050000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 0.11,
+            "output": 0.55,
+            "cache_read": 0.011,
+            "cache_write": 0.1375
+          }
+        },
+        "bedrock-gpt-6.2-astra": {
+          "name": "tfd-gpt-6.2-astra",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 922000,
+            "output": 128000
+          },
+          "cost": {
+            "input": 8.8,
+            "output": 44.0,
+            "cache_read": 0.44,
+            "cache_write": 11.0
+          }
+        },
+        "openai-gpt-oss-120b": {
+          "name": "tfd-openai-gpt-oss-120b",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0.15,
+            "output": 0.6
+          }
+        },
+        "openai-gpt-oss-20b": {
+          "name": "tfd-openai-gpt-oss-20b",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.07,
+            "output": 0.3
+          }
+        },
+        "bedrock-gpt-6.3-astra": {
+          "name": "tfd-gpt-6.3-astra",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 920000,
+            "output": 130000
+          },
+          "cost": {
+            "input": 8.8,
+            "output": 44.0,
+            "cache_read": 0.44,
+            "cache_write": 11.0
+          }
+        }
+      }
+    },
+    "tennex-amazon": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Amazon)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "ttl": "30m"
+        }
+      },
+      "models": {
+        "bedrock-ergo-1-0": {
+          "name": "tfd-ergo-1.0",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 868928,
+            "output": 131072
+          },
+          "cost": {
+            "input": 1.1,
+            "output": 3.3,
+            "cache_read": 0.033,
+            "cache_write": 1.375
+          }
+        }
+      }
+    },
+    "tennex-nvidia": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (NVIDIA)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "nvidia-nemotron-super-3-120b": {
+          "name": "tfd-nemotron-super3-120b",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 262000,
+            "output": 32768
+          },
+          "cost": {
+            "input": 0.15,
+            "output": 0.65
+          }
+        },
+        "nvidia-nemotron-nano-3-30b": {
+          "name": "tfd-nemotron-nano3-30b",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.06,
+            "output": 0.24
+          }
+        }
+      }
+    },
+    "tennex-google": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Google)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "google-gemma-3-4b-instruct": {
+          "name": "tfd-gemma-3-4b",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": false,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.04,
+            "output": 0.08
+          }
+        },
+        "google-gemma-3-12b-instruct": {
+          "name": "tfd-gemma-3-12b",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": false,
+          "temperature": false,
+          "limit": {
+            "context": 131072,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.09,
+            "output": 0.29
+          }
+        },
+        "google-gemma-3-27b-instruct": {
+          "name": "tfd-gemma-3-27b",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": false,
+          "temperature": false,
+          "limit": {
+            "context": 202752,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.23,
+            "output": 0.38
+          }
+        }
+      }
+    },
+    "tennex-mistral": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Mistral)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "mistral-large-3-675b-instruct": {
+          "name": "tfd-mistral-large-3-675b-instruct",
+          "reasoning": false,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 256000,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.5,
+            "output": 1.5
+          }
+        },
+        "mistral-devstral-2-123b": {
+          "name": "tfd-mistral-devstral-2-123b",
+          "reasoning": false,
+          "attachment": false,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.4,
+            "output": 2.0
+          }
+        },
+        "mistral-magistral-small-2509": {
+          "name": "tfd-mistral-magistral-small-2509",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 8192
+          },
+          "cost": {
+            "input": 0.5,
+            "output": 1.5
+          }
+        },
+        "mistral-ministral-3-3b": {
+          "name": "tfd-mistral-ministral-3-3b",
+          "reasoning": false,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 256000,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.1,
+            "output": 0.1
+          }
+        },
+        "mistral-ministral-3-8b": {
+          "name": "tfd-mistral-ministral-3-8b",
+          "reasoning": false,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.15,
+            "output": 0.15
+          }
+        },
+        "mistral-ministral-3-14b": {
+          "name": "tfd-mistral-ministral-3-14b",
+          "reasoning": false,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 128000,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.2,
+            "output": 0.2
+          }
+        },
+        "mistral-voxtral-mini-3b": {
+          "name": "tfd-mistral-voxtral-mini-3b",
+          "reasoning": false,
+          "attachment": false,
+          "tool_call": false,
+          "temperature": false,
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.04,
+            "output": 0.04
+          }
+        },
+        "mistral-voxtral-small-24b": {
+          "name": "tfd-mistral-voxtral-small-24b",
+          "reasoning": false,
+          "attachment": false,
+          "tool_call": false,
+          "temperature": false,
+          "limit": {
+            "context": 32768,
+            "output": 4096
+          },
+          "cost": {
+            "input": 0.1,
+            "output": 0.3
+          }
+        }
+      }
+    },
+    "tennex-moonshot": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Moonshot)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "moonshot-kimi-k3-1": {
+          "name": "tfd-moonshot-kimi-k3-1",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 868928,
+            "output": 131072
+          },
+          "cost": {
+            "input": 4.4,
+            "output": 22.0,
+            "cache_read": 0.22,
+            "cache_write": 5.5
+          }
+        }
+      }
+    },
+    "tennex-xai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (xAI)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "bedrock-grok-4.7": {
+          "name": "tfd-grok-4.7",
+          "reasoning": true,
+          "attachment": true,
+          "tool_call": true,
+          "temperature": false,
+          "limit": {
+            "context": 500000,
+            "output": 500000
+          },
+          "cost": {
+            "input": 2.2,
+            "output": 6.6,
+            "cache_read": 0.55
+          }
+        }
+      }
+    },
+    "tennex-qwen": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Qwen)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "qwen3-coder-next": {
+          "name": "tfd-qwen3-coder-next",
+          "reasoning": false,
+          "attachment": false,
+          "tool_call": true,
+          "limit": {
+            "context": 131072,
+            "output": 16384
+          },
+          "cost": {
+            "input": 0.5,
+            "output": 1.2
+          }
+        }
+      }
+    },
+    "tennex-zai": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (Z.ai)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "zai-glm-5": {
+          "name": "tfd-zai-glm-5",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "limit": {
+            "context": 202752,
+            "output": 101376
+          },
+          "cost": {
+            "input": 1.0,
+            "output": 3.2
+          }
+        }
+      }
+    },
+    "tennex-deepseek": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "TFD (DeepSeek)",
+      "options": {
+        "baseURL": "{env:SAIC_AI_API_BASE_URL}",
+        "apiKey": "{env:SAIC_AI_API_KEY}"
+      },
+      "settings": {
+        "cache": {
+          "warming": false
+        }
+      },
+      "models": {
+        "deepseek-v3-2": {
+          "name": "tfd-deepseek-v3-2",
+          "reasoning": true,
+          "attachment": false,
+          "tool_call": true,
+          "limit": {
+            "context": 164000,
+            "output": 32768
+          },
+          "cost": {
+            "input": 0.62,
+            "output": 1.85
+          }
+        }
+      }
+    }
+  },
+  "lsp": true
+}

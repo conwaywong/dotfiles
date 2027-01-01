@@ -25,6 +25,9 @@ readonly PREZTO_COMMIT="a7c61670c3492358bfe1dd793cb891987bbb4f49"
 readonly CONDA_ZSH_COMPLETION_COMMIT="298d793bd8965160036200be4ef53fe179ebf2d6"
 readonly TPM_COMMIT="e261deb1b47614eed3400089ce7197dc68acc4eb"
 
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+readonly DOTFILES_DIR
+
 DRY_RUN=false
 INSTALL_DOCKER=true
 INSTALL_CHROME=true
@@ -728,12 +731,84 @@ setup_shell_environment() {
   fi
 }
 
+backup_path() {
+  local path="$1" backup
+  backup="${path}.bak.$(date +%Y%m%d%H%M%S)"
+  mv "$path" "$backup"
+  log "Backed up existing $path to $backup"
+}
+
+in_dotfiles() {
+  local resolved
+  resolved="$(readlink -f "$1")"
+  [[ "$resolved" == "$DOTFILES_DIR_REAL" || "$resolved" == "$DOTFILES_DIR_REAL"/* ]]
+}
+
+# Stow aborts when anything other than its own link occupies a target, so
+# clear the way for every file in the given packages. Targets with the same
+# content as the repository copy are removed; anything else is backed up.
+# Nothing that resolves into this repository is ever removed or moved, other
+# than symlinks themselves.
+resolve_stow_conflicts() {
+  local package file relative target parent dir
+  DOTFILES_DIR_REAL="$(readlink -f "$DOTFILES_DIR")"
+
+  # Stow cannot link into directories reached through a foreign symlink, and
+  # moving such a link aside could break the user's layout, so stop first.
+  for package in "$@"; do
+    while IFS= read -r -d '' dir; do
+      target="$HOME/${dir#"$DOTFILES_DIR/$package/"}"
+      if [ -L "$target" ] && [ -d "$target" ] && ! in_dotfiles "$target"; then
+        error "$target is a symlink to $(readlink -f "$target"); stow cannot link into it. Replace it with a real directory and re-run."
+      fi
+    done < <(find "$DOTFILES_DIR/$package" -mindepth 1 -type d -print0)
+  done
+
+  for package in "$@"; do
+    while IFS= read -r -d '' file; do
+      relative="${file#"$DOTFILES_DIR/$package/"}"
+      target="$HOME/$relative"
+
+      parent="$HOME"
+      while [[ "$relative" == */* ]]; do
+        parent="$parent/${relative%%/*}"
+        relative="${relative#*/}"
+        if [ -L "$parent" ] && in_dotfiles "$parent"; then
+          # A directory link into this repository, e.g. from stowing without
+          # --no-folding. Remove only the link; stow recreates the directory.
+          rm -f "$parent"
+          log "Removed directory link $parent so it can be stowed without folding"
+        elif { [ -e "$parent" ] || [ -L "$parent" ]; } && [ ! -d "$parent" ]; then
+          # A non-directory where a directory is needed, e.g. a file at ~/.config
+          backup_path "$parent"
+        fi
+      done
+
+      if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+        continue
+      elif [ "$(readlink -f "$target")" = "$(readlink -f "$file")" ]; then
+        continue # already resolves to this repository's file
+      elif [ -L "$target" ]; then
+        # Foreign or broken link: only the link itself is touched.
+        if cmp -s "$file" "$target"; then rm -f "$target"; else backup_path "$target"; fi
+      elif in_dotfiles "$target"; then
+        error "Refusing to modify $target: it resolves into $DOTFILES_DIR_REAL"
+      elif [ ! -d "$target" ] && cmp -s "$file" "$target"; then
+        rm -f "$target"
+      else
+        backup_path "$target"
+      fi
+    done < <(find "$DOTFILES_DIR/$package" -type f -print0)
+  done
+}
+
 setup_dotfiles() {
   log "Setting up dotfiles..."
-  local packages=(conda git nvim podman prettier tmux zsh)
+  local packages=(conda git nvim opencode podman prettier tmux zsh)
   if [ "$HEADLESS" = false ]; then packages+=(fonts); fi
+  resolve_stow_conflicts "${packages[@]}"
   # --restow also prunes links to files that were removed from this repository
-  stow --restow --no-folding -t "$HOME" "${packages[@]}"
+  stow --restow --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}"
 }
 
 setup_tmux() {
