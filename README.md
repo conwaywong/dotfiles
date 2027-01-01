@@ -283,7 +283,6 @@ export CUSTOM_PATH=...
 dotfiles/
 ├── bash/        Bash configuration
 ├── conda/       Conda configuration (.condarc)
-├── continue/    Continue IDE extension config
 ├── fonts/       Nerd Font symbols config (deployed via stow)
 ├── git/         Git configuration (.gitconfig)
 ├── nvim/        Neovim configuration (LazyVim-based, Lua)
