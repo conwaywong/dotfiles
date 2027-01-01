@@ -21,6 +21,7 @@ jobs:
           bash -n setup.sh
           shellcheck setup.sh
           ./setup.sh --dry-run --no-docker --no-chrome --no-system-upgrade --no-nvidia
+          ./setup.sh --dry-run --headless
       - name: Validate shell configurations
         run: |
           zsh -n zsh/.zshrc zsh/.zshenv zsh/.zsh_aliases

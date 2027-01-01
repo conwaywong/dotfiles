@@ -1,7 +1,9 @@
 # Dotfiles
 
-Development environment setup for Linux and WSL2. Installs packages, tools,
-and shell configuration with a single script.
+Development environment setup for native Linux and WSL2. Installs packages,
+tools, and shell configuration with a single script. The script detects WSL
+vs. native Linux automatically and is safe to re-run to update an existing
+environment.
 
 ## Supported Distributions
 
@@ -35,10 +37,35 @@ Run `./setup.sh --help` for all options. Common safe modes:
 
 # Avoid broad or optional system changes
 ./setup.sh --no-system-upgrade --no-docker --no-chrome --no-nvidia
+
+# Native server without a desktop
+./setup.sh --headless
 ```
 
 Package removal and fixed WSL DNS are opt-in via `--remove-unwanted` and
-`--configure-wsl-dns`.
+`--configure-wsl-dns` (the latter is ignored outside WSL).
+
+### Desktop vs. headless
+
+GUI components (meld, `wl-clipboard`/`xclip`, Google Chrome, and fonts) are
+installed only on desktops. WSL2 (with WSLg) always counts as a desktop. On
+native Linux, the script treats the machine as a desktop when `DISPLAY` or
+`WAYLAND_DISPLAY` is set, or the systemd default target is `graphical.target`.
+Override the detection with `--headless` or `--desktop`. On headless machines,
+git's meld-based `difftool`/`mergetool` settings won't work.
+
+### Updating
+
+Re-run `./setup.sh` (after `git pull`) to update an existing environment:
+
+- Tools already at their pinned version are skipped; older ones are replaced.
+- Miniconda is updated in place (`-u`) when its conda is older than the pinned
+  release. Newer installs are left alone.
+- Prezto, conda-zsh-completion, and TPM are moved to their pinned commits.
+- Dotfiles are re-stowed, which also removes links to files deleted from this
+  repository.
+- Google Chrome is skipped if already installed; it updates through its own
+  package repository.
 
 ## What Gets Installed
 
@@ -53,7 +80,7 @@ Core utilities installed across all distros:
 | fd | Fast `find` alternative |
 | fzf | Fuzzy finder with shell integration |
 | jq | JSON processor |
-| meld | Visual diff and merge tool |
+| meld | Visual diff and merge tool (desktop only) |
 | ripgrep | Fast `grep` alternative |
 | silversearcher-ag | `ag` code search tool (not packaged for openSUSE Tumbleweed) |
 | stow | Symlink farm manager (used to deploy dotfiles) |
@@ -62,6 +89,7 @@ Core utilities installed across all distros:
 | tmux | Terminal multiplexer |
 | zoxide | Smart `cd` replacement |
 | zsh | Z shell |
+| wl-clipboard / xclip | Wayland and X11 clipboard support for Neovim/tmux (desktop only) |
 
 ### Applications
 
@@ -75,8 +103,8 @@ Downloaded and installed from upstream releases:
 | fzf | v0.77.0 | Installed to `~/.local/bin/` |
 | Lazygit | v0.69.0 | Installed to `~/.local/bin/` |
 | Zoxide | v0.11.0 | Installed to `~/.local/bin/` |
-| Nerd Fonts (Symbols Only) | v3.5.1 | Installed to `/usr/share/fonts/nerdfonts/` |
-| Google Chrome | stable | Skipped on Arch (install via AUR: `yay -S google-chrome`) |
+| Nerd Fonts (Symbols Only) | v3.5.1 | Installed to `/usr/share/fonts/nerdfonts/` (desktop only) |
+| Google Chrome | stable | Desktop only; skipped on Arch (install via AUR: `yay -S google-chrome`) |
 
 Shell and tmux plugins are cloned at pinned commits:
 [Prezto](https://github.com/sorin-ionescu/prezto) (bundles Powerlevel10k
@@ -87,9 +115,8 @@ v0.13, and [TPM](https://github.com/tmux-plugins/tpm).
 
 - **Zoxide 0.11** stores its database as plain text (`db.txt`). An existing
   `db.zo` is migrated automatically on first use.
-- **Miniconda** now ships Python 3.14 as the `base` interpreter. Existing
-  `~/.miniconda` installs are not touched by `setup.sh`; reinstall or run
-  `conda update conda` to upgrade.
+- **Miniconda** now ships Python 3.14 as the `base` interpreter. An existing
+  `~/.miniconda` with an older conda is updated in place by `setup.sh`.
 - **Neovim 0.13** moves `stdpath("log")` to `stdpath("state")/logs`, and `Q`
   now adds a multicursor instead of replaying the last macro (use `@@`).
 
@@ -98,10 +125,21 @@ v0.13, and [TPM](https://github.com/tmux-plugins/tpm).
 Docker CE is installed on all distros including `docker-buildx-plugin` and
 `docker-compose-plugin`. The current user is added to the `docker` group.
 
-### NVIDIA / CUDA (WSL2 only)
+### NVIDIA / CUDA (x86_64)
 
-Detected automatically by the presence of
-`/mnt/c/Windows/System32/nvidia-smi.exe`. Installs:
+Detected automatically:
+
+- **WSL2:** when `/mnt/c/Windows/System32/nvidia-smi.exe` exists (the Windows
+  host provides the driver). Uses NVIDIA's `wsl-ubuntu` repository on
+  Debian/Ubuntu.
+- **Native Linux:** when a working `nvidia-smi` is present. The script does
+  **not** install GPU drivers. Install your distribution's NVIDIA driver
+  first, then re-run `setup.sh`. If the script finds an NVIDIA GPU (via
+  `lspci`) without a working driver, it logs a notice and skips CUDA. On
+  Debian/Ubuntu it picks the matching native repository (e.g. `ubuntu2404`,
+  `debian13`), including for derivatives such as Linux Mint and Pop!_OS.
+
+Installs:
 
 - `cuda-toolkit-13` (latest CUDA 13.x available for the distribution)
 - `nvtop`
@@ -175,7 +213,7 @@ Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
 ## Git Configuration
 
 - **Diff/merge tool:** Meld (3-way merge)
-- **Credentials:** cached in memory for 12 hours (not written to disk)
+- **Credentials:** saved with the `store` helper (plaintext in `~/.git-credentials`)
 - **Auto-prune:** remote branches pruned on fetch
 
 Aliases:

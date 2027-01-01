@@ -1,8 +1,10 @@
 if [ -f /etc/os-release ]; then
     . /etc/os-release
     DISTRO_ID="$ID"
+    DISTRO_LIKE="${ID_LIKE:-}"
 else
     DISTRO_ID="unknown"
+    DISTRO_LIKE=""
 fi
 
 # enable color support of ls and also add handy aliases
@@ -34,13 +36,13 @@ alias ....='cd ../../../'
 alias .....='cd ../../../../'
 
 # update packages in one command
-if [[ "$DISTRO_ID" == "debian" || "$DISTRO_ID" == "ubuntu" || "$DISTRO_ID" == "linuxmint" ]]; then
+if [[ "$DISTRO_ID" == "debian" || "$DISTRO_ID" == "ubuntu" || "$DISTRO_ID" == "linuxmint" || "$DISTRO_LIKE" == *debian* || "$DISTRO_LIKE" == *ubuntu* ]]; then
   alias update='sudo apt update; sudo apt -y upgrade'
-elif [[ "$DISTRO_ID" == "fedora" ]]; then
+elif [[ "$DISTRO_ID" == "fedora" || "$DISTRO_LIKE" == *fedora* ]]; then
   alias update='sudo dnf -y upgrade --refresh'
-elif [[ "$DISTRO_ID" == "arch" || "$DISTRO_ID" == "manjaro" ]]; then
+elif [[ "$DISTRO_ID" == "arch" || "$DISTRO_ID" == "manjaro" || "$DISTRO_LIKE" == *arch* ]]; then
   alias update='sudo pacman -Syu --noconfirm'
-elif [[ "$DISTRO_ID" == "opensuse-tumbleweed" || "$DISTRO_ID" == "opensuse-leap" ]]; then
+elif [[ "$DISTRO_ID" == opensuse-* || "$DISTRO_LIKE" == *suse* ]]; then
   alias update='sudo zypper update -y'
 fi
 
