@@ -32,3 +32,6 @@ unset _files_sync_secrets
 if [ -f $HOME/.zshenv_ext ]; then
   source $HOME/.zshenv_ext
 fi
+
+# Prevent duplicate PATH entries in nested shells.
+typeset -gU path
