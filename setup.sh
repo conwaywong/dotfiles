@@ -141,6 +141,24 @@ command_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
+# Succeeds when systemd is the running init system. It is not in containers
+# or in WSL distributions that have systemd disabled.
+has_systemd() {
+  [ -d /run/systemd/system ]
+}
+
+# Runs the given systemctl actions on the Docker service, if systemd is running.
+docker_service() {
+  if ! has_systemd; then
+    log "systemd is not running; skipping 'systemctl $* docker'. Start the Docker daemon manually."
+    return
+  fi
+  local action
+  for action in "$@"; do
+    sudo systemctl "$action" docker
+  done
+}
+
 detect_environment() {
   if is_wsl; then ENVIRONMENT=wsl; else ENVIRONMENT=native; fi
 
@@ -345,7 +363,7 @@ install_nvidia_container_toolkit_debian() {
 
   if [ "$INSTALL_DOCKER" = true ]; then
     sudo nvidia-ctk runtime configure --runtime=docker
-    sudo systemctl restart docker
+    docker_service restart
   fi
 }
 
@@ -358,7 +376,7 @@ install_ubuntu_packages() {
   # Install essential development packages
   # shellcheck disable=SC2046
   sudo apt-get install -y \
-    bat btop build-essential fd-find ffmpeg \
+    bat btop build-essential ca-certificates curl fd-find ffmpeg \
     jid jq libgoogle-perftools-dev npm pciutils perl python3-venv ripgrep \
     silversearcher-ag stow tidy tldr-py tmux universal-ctags unzip \
     wget zip zsh $(gui_packages)
@@ -388,7 +406,7 @@ install_debian_packages() {
   # Install essential development packages
   # shellcheck disable=SC2046
   sudo apt-get install -y \
-    bat btop build-essential fd-find ffmpeg \
+    bat btop build-essential ca-certificates curl fd-find ffmpeg \
     google-perftools gpg jid jq npm pciutils perl pkexec polkitd python3-venv ripgrep \
     silversearcher-ag stow tidy tldr-py tmux universal-ctags unzip \
     wget zip zsh $(gui_packages)
@@ -412,8 +430,7 @@ install_docker_fedora() {
   # Configure Docker
   sudo groupadd docker 2>/dev/null || true
   sudo usermod -aG docker "$USER"
-  sudo systemctl enable docker
-  sudo systemctl start docker
+  docker_service enable start
 }
 
 install_nvidia_fedora() {
@@ -447,7 +464,7 @@ install_nvidia_container_toolkit_fedora() {
 
   if [ "$INSTALL_DOCKER" = true ]; then
     sudo nvidia-ctk runtime configure --runtime=docker
-    sudo systemctl restart docker
+    docker_service restart
   fi
 }
 
@@ -459,7 +476,7 @@ install_fedora_packages() {
   # Install essential development packages
   # shellcheck disable=SC2046
   sudo dnf install -y \
-    bat btop ctags @development-tools e2fsprogs fd-find ffmpeg gperftools hostname \
+    bat btop ctags curl @development-tools e2fsprogs fd-find ffmpeg gperftools hostname \
     jq npm pciutils perl procps-ng python3-virtualenv ripgrep \
     the_silver_searcher stow tidy tldr tmux tree-sitter-cli unzip \
     wget zip zsh $(gui_packages)
@@ -485,8 +502,7 @@ install_docker_arch() {
   # Configure Docker group
   sudo groupadd docker 2>/dev/null || true
   sudo usermod -aG docker "$USER"
-  sudo systemctl enable docker
-  sudo systemctl start docker
+  docker_service enable start
 }
 
 install_nvidia_container_toolkit_arch() {
@@ -495,7 +511,7 @@ install_nvidia_container_toolkit_arch() {
   sudo pacman -S --noconfirm --needed nvidia-container-toolkit
   if [ "$INSTALL_DOCKER" = true ]; then
     sudo nvidia-ctk runtime configure --runtime=docker
-    sudo systemctl restart docker
+    docker_service restart
   fi
 }
 
@@ -513,7 +529,7 @@ install_arch_packages() {
 
   # shellcheck disable=SC2046
   sudo pacman -S --noconfirm --needed \
-    bat btop base-devel ctags fd ffmpeg gperftools \
+    bat btop base-devel ctags curl fd ffmpeg gperftools \
     jq npm pciutils perl python ripgrep \
     the_silver_searcher stow tidy tldr tmux unzip \
     wget zip zsh $(gui_packages)
@@ -528,15 +544,14 @@ install_arch_packages() {
 install_docker_opensuse() {
   log "Installing Docker for openSUSE..."
 
-  sudo zypper addrepo --refresh https://download.docker.com/linux/sles/docker-ce.repo || true
-  sudo zypper --gpg-auto-import-keys refresh
-  sudo zypper install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+  # Docker's own SUSE repository only publishes s390x packages, so install
+  # the distribution's packages instead.
+  sudo zypper install -y docker docker-buildx docker-compose
 
   # Configure Docker group
   sudo groupadd docker 2>/dev/null || true
   sudo usermod -aG docker "$USER"
-  sudo systemctl enable docker
-  sudo systemctl start docker
+  docker_service enable start
 }
 
 install_nvidia_container_toolkit_opensuse() {
@@ -554,7 +569,7 @@ install_nvidia_container_toolkit_opensuse() {
 
   if [ "$INSTALL_DOCKER" = true ]; then
     sudo nvidia-ctk runtime configure --runtime=docker
-    sudo systemctl restart docker
+    docker_service restart
   fi
 }
 
@@ -577,7 +592,7 @@ install_opensuse_packages() {
 
   # shellcheck disable=SC2046
   sudo zypper install -y \
-    bat btop gcc gcc-c++ make ctags fd ffmpeg gperftools \
+    bat btop gcc gcc-c++ make ctags curl fd ffmpeg gperftools \
     jq npm pciutils perl python3 python3-virtualenv ripgrep \
     stow tealdeer tidy tmux unzip \
     wget zip zsh $(gui_packages)
@@ -755,15 +770,11 @@ setup_shell_environment() {
   log "Setting up shell environment..."
 
   # Install Prezto
-  if [ ! -d "${ZDOTDIR:-$HOME}/.zprezto" ]; then
-    clone_pinned https://github.com/sorin-ionescu/prezto.git "${ZDOTDIR:-$HOME}/.zprezto" "$PREZTO_COMMIT" true
-  fi
+  clone_pinned https://github.com/sorin-ionescu/prezto.git "${ZDOTDIR:-$HOME}/.zprezto" "$PREZTO_COMMIT" true
 
   # Install conda completion
-  if [ ! -d "${ZDOTDIR:-$HOME}/.zprezto/contrib/conda-zsh-completion" ]; then
-    clone_pinned https://github.com/conda-incubator/conda-zsh-completion.git \
-      "${ZDOTDIR:-$HOME}/.zprezto/contrib/conda-zsh-completion" "$CONDA_ZSH_COMPLETION_COMMIT"
-  fi
+  clone_pinned https://github.com/conda-incubator/conda-zsh-completion.git \
+    "${ZDOTDIR:-$HOME}/.zprezto/contrib/conda-zsh-completion" "$CONDA_ZSH_COMPLETION_COMMIT"
 
   # Change default shell to zsh
   local zsh_path
@@ -860,9 +871,7 @@ setup_dotfiles() {
 setup_tmux() {
   log "Setting up Tmux..."
 
-  if [ ! -d ~/.tmux/plugins/tpm ]; then
-    clone_pinned https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm "$TPM_COMMIT"
-  fi
+  clone_pinned https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm "$TPM_COMMIT"
 }
 
 setup_fonts() {
@@ -904,7 +913,11 @@ setup_docker_completion() {
 setup_systemd() {
   log "Setting up systemd user services..."
   # Enable linger to support user-scoped systemd services
-  loginctl enable-linger "$USER"
+  if has_systemd; then
+    loginctl enable-linger "$USER"
+  else
+    log "systemd is not running; skipping linger for user services"
+  fi
 }
 
 setup_wsl_config() {

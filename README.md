@@ -127,8 +127,11 @@ v0.13, and [TPM](https://github.com/tmux-plugins/tpm).
 
 ### Docker
 
-Docker CE is installed on all distros including `docker-buildx-plugin` and
-`docker-compose-plugin`. The current user is added to the `docker` group.
+Docker is installed with its buildx and compose plugins: Docker CE from
+Docker's repository on Debian, Ubuntu, and Fedora, and the distribution's own
+packages on Arch and openSUSE. The current user is added to the `docker`
+group. Without systemd (containers, or WSL with systemd disabled) the Docker
+service is not enabled or started; start the daemon manually.
 
 ### NVIDIA / CUDA (x86_64)
 
