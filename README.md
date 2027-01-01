@@ -212,11 +212,6 @@ Plugin versions are pinned in `nvim/.config/nvim/lazy-lock.json`; run
 - **Extras:** see `nvim/.config/nvim/lazyvim.json`
 - **Colorscheme:** tokyonight-night
 - **File explorer:** mini.files (`<leader>e`, `<leader>E`, `<leader>fm`)
-- **AI:** [CodeCompanion](https://codecompanion.olimorris.dev/) is enabled only
-  when `~/.config/saic/ai_token` exists. It uses an OpenAI-compatible
-  `saicgpt` adapter for chat, inline, and cmd interactions. Inline edits are
-  reviewed with CodeCompanion's built-in diff: `ga`/`gr` accept/reject the
-  hunk under the cursor, `g2`/`g3` accept/reject all changes.
 
 ## OpenCode Configuration
 

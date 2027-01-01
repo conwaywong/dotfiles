@@ -12,6 +12,16 @@ if (( ${#wsl_interop} )); then
 fi
 unset wsl_interop
 
+# Load secrets from the encrypted files-sync checkout. Skip git-crypt-locked
+# files instead of exporting ciphertext; git-crypt files start with "GITCRYPT".
+_files_sync_env=$HOME/.local/share/files-sync/repo/secrets/env/zsh.env
+if [[ -r $_files_sync_env ]] && ! head -c 9 "$_files_sync_env" 2>/dev/null | grep -aq GITCRYPT; then
+  set -a
+  source "$_files_sync_env"
+  set +a
+fi
+unset _files_sync_env
+
 # Add additional environment vars
 if [ -f $HOME/.zshenv_ext ]; then
   source $HOME/.zshenv_ext
