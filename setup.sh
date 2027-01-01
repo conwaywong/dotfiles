@@ -829,7 +829,8 @@ resolve_stow_conflicts() {
       if [ ! -e "$target" ] && [ ! -L "$target" ]; then
         continue
       elif [ "$(readlink -f "$target")" = "$(readlink -f "$file")" ]; then
-        continue # already resolves to this repository's file
+        # Stow only owns relative links; replace an absolute link so it can.
+        if [ -L "$target" ] && [[ "$(readlink "$target")" == /* ]]; then rm -f "$target"; fi
       elif [ -L "$target" ]; then
         # Foreign or broken link: only the link itself is touched.
         if cmp -s "$file" "$target"; then rm -f "$target"; else backup_path "$target"; fi
@@ -850,7 +851,10 @@ setup_dotfiles() {
   if [ "$HEADLESS" = false ]; then packages+=(fonts); fi
   resolve_stow_conflicts "${packages[@]}"
   # --restow also prunes links to files that were removed from this repository
-  stow --restow --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}"
+  # Stow 2.3.1 (Debian 12) prints spurious "BUG in find_stowed_path?" warnings
+  # for unrelated absolute links in the target, such as ChromeOS's ~/MyFiles.
+  stow --restow --no-folding -d "$DOTFILES_DIR" -t "$HOME" "${packages[@]}" \
+    2> >(grep -v '^BUG in find_stowed_path?' >&2)
 }
 
 setup_tmux() {
